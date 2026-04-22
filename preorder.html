@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Pre-Order Form</title>
+  <style>
+    body {
+      font-family: Arial;
+      background-color: #f4f4f4;
+    }
+
+    .container {
+      width: 500px;
+      margin: auto;
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      margin-top: 50px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+
+    input, select {
+      width: 95%;
+      padding: 8px;
+      margin: 8px 0;
+      border-radius: 50px;
+    }
+
+    #terms {
+      width: 10%;
+    }
+
+    button {
+      padding: 10px;
+      width: 100%;
+      margin-top: 5px;
+      background-color: #4CAF50;
+      color: white;
+      border: none;
+      cursor: pointer;
+      border-radius: 30px;
+    }
+
+    button:hover {
+      background-color: #45a049;
+    }
+
+    .error {
+      color: red;
+      margin-bottom: 10px;
+      min-height: 18px;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="container">
+  <h2>Science Project Pre-Order</h2>
+  
+  <p>The Atmotrix is a portable device, powered by <strong>Arduino Uno</strong>, which 
+    can be used to track air quality in real time using the <strong>Air Quality Index 
+    (AQI)</strong>. This product is targeted toward individuals who are sensitive to 
+    elevated levels of air pollution which includes the <em>immunocompromised, those
+    with respiratory problems like asthma, pregnant mothers and newborns, among others</em>. 
+    With this portable air quality tracker, they can stay aware of their surroundings 
+    and stay conscious of their health.</p>
+
+  <!-- Error Message Area -->
+  <div id="errorMsg" class="error"></div>
+
+  <form onsubmit="return handleOrder()">
+    
+    <label>Name:</label>
+    <input type="text" id="name">
+
+    <label>Product:</label>
+    <select id="variant">
+      <option value="">Select</option>
+      <option value="RED">RED</option>
+      <option value="BLUE">BLUE</option>
+      <option value="YELLOW">YELLOW</option>
+      <option value="GREEN">GREEN</option>
+      <option value="PURPLE">PURPLE</option>
+      <option value="ORANGE">ORANGE</option>
+    </select>
+
+    <label>Quantity:</label>
+    <input type="number" id="quantity">
+
+    <label>Pickup Method:</label>
+    <select id="pickup">
+      <option value="">Select</option>
+      <option value="Delivery">Delivery</option>
+      <option value="Meetup">Meetup</option>
+    </select>
+
+    <label>Address (for delivery only):</label>
+    <input type="text" id="address">
+
+    <label>
+      <input type="checkbox" id="terms"> I accept terms
+    </label>
+    <br><br>
+
+    <button type="button" onclick="loadPreviousOrder()">Load Previous Order</button>
+    <button type="submit">Submit</button>
+
+  </form>
+</div>
+
+<script>
+
+  // COOKIE FUNCTIONS
+  function setCookie(name, value, maxAge) {
+    let seconds = maxAge * 24 * 60 * 60;
+    document.cookie = name + "=" + value + ";max-age=" + seconds + ";path=/";
+  }
+
+  function getCookie(name) {
+    let keyEq = name + "=";
+    let cookies = document.cookie.split(";");
+        for (let i = 0; i < cookies.length; i++) {
+            let c = cookies[i];
+            // remove leading space
+            if (c.charAt(0) == " ") {
+                c = c.substring(1);
+            } // match key
+            if (c.indexOf(keyEq) == 0) {
+                // return the substring/part of the string
+                // after the equal sign, e.g. Juan in username=Juan
+            return c.substring(keyEq.length);
+        }
+    }
+    
+    return null;
+  }
+
+  function deleteCookie(name) {
+    document.cookie = name + "=; max-age=0; path=/";
+  }
+
+  // MAIN SUBMIT HANDLER
+  function handleOrder() {
+    document.getElementById("errorMsg").innerHTML = "";
+
+    // TODO: Get values
+    let nam = document.getElementById("name").value;
+    let vars = document.getElementById("variant").value;
+    let amnt = Number(document.getElementById("quantity").value);
+    let mode = document.getElementById("pickup").value;
+    let adrs = document.getElementById("address").value;
+    let term = document.getElementById("terms").checked;
+
+    // TODO: Validation
+    let isValid = true;
+    let errormsg = "";
+
+    if (nam === "") {
+      errormsg += "Please input your name!<br>";
+      isValid = false;
+    }
+
+    if (vars === "") {
+      errormsg += "Please pick a product!<br>";
+      isValid = false;
+    }
+
+    if (isNaN(amnt) === "" || amnt <= 0) {
+      errormsg += "Please properly specify how much of our product you will purchase!<br>";
+      isValid = false;
+    }
+
+    if (mode === "") {
+      errormsg += "Please specify how you will get our product/s!<br>";
+      isValid = false;
+    }
+
+    if (mode === "Delivery" && adrs.trim() === "") {
+      errormsg += "Please let us know where you live so we can deliver your purchase/s!<br>";
+      isValid = false;
+    }
+
+    if (!term) {
+      errormsg += "Please accept terms!<br>";
+      isValid = false;
+    }
+    // If invalid: Display appropriate error message
+    // return false;
+    if (!isValid) {
+      document.getElementById("errorMsg").innerHTML = errormsg;
+      return false;
+    }
+
+    let price = 805;
+    let total = price * amnt;
+
+    // Otherwise: Store data (cookies + localStorage)
+    localStorage.setItem("name", nam);
+    localStorage.setItem("variant", vars);
+    localStorage.setItem("quantity", amnt);
+    localStorage.setItem("pickup", mode);
+    localStorage.setItem("address", adrs);
+
+    setCookie("name", nam, 7);
+    setCookie("variant", vars, 7);
+    setCookie("quantity", amnt, 7);
+    setCookie("pickup", mode, 7);
+    setCookie("address", adrs, 7);
+    setCookie("total", total, 7);
+
+    // Redirect to summary.html
+    window.location.href = "summary.html";
+
+    return false;
+  
+  }
+
+  // LOAD PREVIOUS ORDER
+  function loadPreviousOrder() {
+
+    // TODO: Retrieve stored data
+    let pname = localStorage.getItem("name");
+    let pvar = localStorage.getItem("variant");
+    let pmnt = localStorage.getItem("quantity");
+    let pmod = localStorage.getItem("pickup");
+    let padrs = localStorage.getItem("address");
+    
+    // TODO: If no data: Display error message "No previous order data"
+    if (!pname && !pvar && !pmnt && !pmod && !padrs) {
+      document.getElementById("errorMsg").innerHTML = "No previous order data";
+      return false;
+    }
+    // TODO: Otherwise: Populate fields
+    document.getElementById("name").value = pname;
+    document.getElementById("variant").value = pvar;
+    document.getElementById("quantity").value = pmnt;
+    document.getElementById("pickup").value = pmod;
+    document.getElementById("address").value = padrs;
+
+  return false;
+}
+
+</script>
+
+</body>
+</html>

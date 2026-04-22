@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+        body {
+      font-family: Arial;
+      background-color: #f4f4f4;
+    }
+
+    .container {
+      width: 500px;
+      margin: auto;
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      margin-top: 50px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Summary of Pre-Order</h2>
+        <P id="fnam"></P><br>
+        <p id="fvar"></p><br>
+        <p id="ftotal"></p><br>
+        <p id="fmode"></p><br>
+        <p id="fadrs"></p><br>
+
+        <h3>Thank you for ordering!</h3>
+
+    </div>
+    <script>
+    window.onload = function() {
+        function getCookie(name) {
+            let keyEq = name + "=";
+            let cookies = document.cookie.split(";");
+            for (let i = 0; i < cookies.length; i++) {
+                let c = cookies[i];
+                // remove leading space
+                if (c.charAt(0) == " ") {
+                    c = c.substring(1);
+                } // match key
+                if (c.indexOf(keyEq) == 0) {
+                    // return the substring/part of the string
+                    // after the equal sign, e.g. Juan in username=Juan
+                return c.substring(keyEq.length);
+        }
+    }
+    return null;
+  }
+        let uname = getCookie("name");
+        document.getElementById("fnam").innerText = "Name: " + (uname || "N/A");
+        let uvar = getCookie("variant");
+        document.getElementById("fvar").innerText = "Product Color: " + (uvar || "N/A");
+        let utotal = getCookie("total");
+        document.getElementById("ftotal").innerText = "Total: PHP " + (utotal || "0");
+        let umode = getCookie("pickup");
+        document.getElementById("fmode").innerText = "Pickup: " + (umode || "N/A");
+        let uadrs = getCookie("address");
+        document.getElementById("fadrs").innerText = "Address: " + (uadrs || "N/A");
+
+    }
+
+    </script>
+</body>
+</html>
